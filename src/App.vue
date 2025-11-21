@@ -1,330 +1,21 @@
 <script setup lang="ts">
-import { ref } from 'vue'
 import { NuvoImporter } from '@getnuvo/importer-vue'
-
-const showImporter = ref(true)
-
-const settings = {
-  developerMode: true,
-  identifier: 'product_data',
-  columns: [
-    {
-      label: 'Origin City',
-      key: 'origin_city',
-      example: null,
-      columnType: 'string',
-      validations: [
-        {
-          validate: 'regex',
-          regex: '^[^\\d&+\\(\\),]*$',
-          errorMessage: 'Special characters like & + ( ) , are not allowed ',
-        },
-      ],
-      outputFormat: null,
-      hidden: false,
-      disabled: false,
-    },
-    {
-      label: 'Origin Country',
-      key: 'origin_country',
-      example: null,
-      columnType: 'string',
-      dropdownOptions: [],
-      outputFormat: null,
-      hidden: false,
-      disabled: false,
-    },
-    {
-      label: 'Origin IATA Code',
-      key: 'origin_iata_code',
-      example: null,
-      columnType: 'string',
-      dropdownOptions: [],
-      outputFormat: null,
-      hidden: false,
-      disabled: false,
-    },
-    {
-      label: 'Destination City',
-      key: 'destination_city',
-      example: null,
-      columnType: 'string',
-      validations: [
-        {
-          validate: 'regex',
-          regex: '^[^\\d&+\\(\\),]*$',
-          errorMessage: 'Special characters like & + ( ) , are not allowed ',
-        },
-      ],
-      dropdownOptions: [],
-      outputFormat: null,
-      hidden: false,
-      disabled: false,
-    },
-    {
-      label: 'Destination Country',
-      key: 'destination_country',
-      example: null,
-      columnType: 'string',
-      dropdownOptions: [],
-      outputFormat: null,
-      hidden: false,
-      disabled: false,
-    },
-    {
-      label: 'Destination IATA Code',
-      key: 'destination_iata_code',
-      example: null,
-      columnType: 'string',
-      dropdownOptions: [],
-      outputFormat: null,
-      hidden: false,
-      disabled: false,
-    },
-    {
-      label: 'Type of Trip',
-      key: 'type_of_trip',
-      example: null,
-      columnType: 'category',
-      dropdownOptions: [
-        {
-          label: 'One way',
-          type: 'string',
-          value: 'one_way',
-        },
-        {
-          label: 'Round trip',
-          type: 'string',
-          value: 'round_trip',
-        },
-        {
-          label: 'Hotel stay only',
-          type: 'string',
-          value: 'hotel_stay_only',
-        },
-        {
-          label: 'Distance only',
-          type: 'string',
-          value: 'distance_only',
-        },
-      ],
-      isMultiSelect: false,
-      outputFormat: null,
-      optionMappingConfiguration: {
-        layers: ['exact', 'fuzzy'],
-        threshold: 0.6,
-        processingMode: 'browser',
-      },
-      hidden: false,
-      disabled: false,
-    },
-    {
-      label: 'Means of Transport',
-      key: 'means_of_transport',
-      example: null,
-      columnType: 'category',
-      dropdownOptions: [
-        {
-          label: 'Flight',
-          type: 'string',
-          value: 'flight',
-        },
-        {
-          label: 'Rail - regional',
-          type: 'string',
-          value: 'rail_regional',
-        },
-        {
-          label: 'Rail - international',
-          type: 'string',
-          value: 'rail_international',
-        },
-        {
-          label: 'Rail - public transport',
-          type: 'string',
-          value: 'rail_public_transport',
-        },
-        {
-          label: 'Rental car',
-          type: 'string',
-          value: 'rental_car',
-        },
-        {
-          label: 'Bus - Coach',
-          type: 'string',
-          value: 'bus_coach',
-        },
-        {
-          label: 'Sea',
-          type: 'string',
-          value: 'sea',
-        },
-        {
-          label: 'Cab / Taxi',
-          type: 'string',
-          value: 'cab_taxi',
-        },
-      ],
-      isMultiSelect: false,
-      outputFormat: null,
-      optionMappingConfiguration: {
-        layers: ['exact', 'fuzzy'],
-        threshold: 0.6,
-        processingMode: 'browser',
-      },
-      hidden: false,
-      disabled: false,
-    },
-    {
-      label: 'Travelling class',
-      key: 'travelling_class',
-      example: null,
-      columnType: 'category',
-      dropdownOptions: [
-        {
-          label: 'Economy',
-          type: 'string',
-          value: 'economy',
-        },
-        {
-          label: 'Business',
-          type: 'string',
-          value: 'business',
-        },
-        {
-          label: 'First',
-          type: 'string',
-          value: 'first',
-        },
-      ],
-      isMultiSelect: false,
-      outputFormat: null,
-      optionMappingConfiguration: {
-        layers: ['exact', 'fuzzy'],
-        threshold: 0.6,
-        processingMode: 'browser',
-      },
-      hidden: false,
-      disabled: false,
-    },
-    {
-      label: 'Distance',
-      key: 'distance',
-      example: null,
-      columnType: 'float',
-      dropdownOptions: [],
-      numberFormat: 'eu',
-      outputFormat: null,
-      hidden: false,
-      disabled: false,
-    },
-    {
-      label: 'Number of hotel stays',
-      key: 'number_of_hotel_stays',
-      example: null,
-      columnType: 'int',
-      dropdownOptions: [],
-      numberFormat: 'eu',
-      outputFormat: null,
-      hidden: false,
-      disabled: false,
-    },
-    {
-      label: 'Period',
-      key: 'period',
-      example: null,
-      columnType: 'int',
-      dropdownOptions: [],
-      numberFormat: 'eu',
-      outputFormat: null,
-      hidden: false,
-      disabled: false,
-    },
-    {
-      label: 'Data owner',
-      key: 'data_owner',
-      example: null,
-      columnType: 'string',
-      dropdownOptions: [],
-      outputFormat: null,
-      hidden: false,
-      disabled: false,
-    },
-    {
-      label: 'Data quality',
-      key: 'data_quality',
-      example: null,
-      columnType: 'category',
-      dropdownOptions: [
-        {
-          label: 'Invoice',
-          type: 'string',
-          value: 'invoice',
-        },
-        {
-          label: 'Metering',
-          type: 'string',
-          value: 'metering',
-        },
-        {
-          label: 'Calculation',
-          type: 'string',
-          value: 'calculation',
-        },
-        {
-          label: 'Estimation',
-          type: 'string',
-          value: 'estimation',
-        },
-      ],
-      isMultiSelect: false,
-      outputFormat: null,
-      optionMappingConfiguration: {
-        layers: ['exact', 'fuzzy'],
-        threshold: 0.6,
-        processingMode: 'browser',
-      },
-      hidden: false,
-      disabled: false,
-    },
-    {
-      label: 'Data source',
-      key: 'data_source',
-      example: null,
-      columnType: 'string',
-      dropdownOptions: [],
-      outputFormat: null,
-      hidden: false,
-      disabled: false,
-    },
-    {
-      label: 'Comment',
-      key: 'comment',
-      example: null,
-      columnType: 'string',
-      dropdownOptions: [],
-      outputFormat: null,
-      hidden: false,
-      disabled: false,
-    },
-  ],
-}
+import { SETTINGS } from '@/settings.ts'
 
 function handleResults(data: any) {
-  console.log('Import completed successfully!', data)
   alert(`Successfully imported ${data.length} records!`)
 }
 
 function handleCancel() {
-  console.log('Import cancelled')
+  // Import cancelled
 }
 
-const handleEntryInit = (row: any) => {
+const rowValidation = (row: any) => {
   const updates: Record<
     string,
     {
       value: any
-      info?: { message: string; level: 'info' | 'warning' | 'error' }[]
+      info?: { message: string; level: 'info' | 'warning' | 'error' }[] | undefined
     }
   > = {}
 
@@ -367,22 +58,22 @@ const handleEntryInit = (row: any) => {
 
   // --- A & D validation rule ---
 
-  // Condition:
-  // (C AND F are filled AND H == "Flight")
-  // OR G == "Hotel stay only"
-  // OR G == "Distance only"
+  // Required when ALL of these conditions are true:
+  // - NOT(C and F are filled AND H="Flight")
+  // - G is NOT "Hotel stays only"
+  // - G is NOT "Distance only"
   const isFlight = transportMode.toLowerCase() === 'flight'
   const isHotelOnly = rawTripType === 'hotel_stay_only'
   const isDistanceOnly = rawTripType === 'distance_only'
   const hasIatas = !!originIata && !!destIata
-  const citiesRequired = (hasIatas && isFlight) || isHotelOnly || isDistanceOnly
+  const citiesRequired = !(hasIatas && isFlight) && !isHotelOnly && !isDistanceOnly
 
   if (citiesRequired) {
     if (!originCity) {
       addInfo(
         'origin_city',
         originCity,
-        'Column A (origin_city) is required when: (C and F are filled and H = "Flight") or G = "Hotel stay only" or G = "Distance only".',
+        'Column A (origin_city) is required unless: (C and F are filled and H = "Flight") or G = "Hotel stays only" or G = "Distance only".',
         'error',
       )
     }
@@ -391,7 +82,7 @@ const handleEntryInit = (row: any) => {
       addInfo(
         'destination_city',
         destCity,
-        'Column D (destination_city) is required when: (C and F are filled and H = "Flight") or G = "Hotel stay only" or G = "Distance only".',
+        'Column D (destination_city) is required unless: (C and F are filled and H = "Flight") or G = "Hotel stays only" or G = "Distance only".',
         'error',
       )
     }
@@ -401,8 +92,14 @@ const handleEntryInit = (row: any) => {
 }
 
 const handleEntryChange = (row: any, changes: any) => {
-  // You can react to changes here if needed
-  console.log('Row changed:', row, changes)
+  // Extract the first row data from the changes array
+  const rowData = row[0]?.data
+  if (!rowData) {
+    return {}
+  }
+
+  const updates = rowValidation(rowData)
+  return updates
 }
 </script>
 
@@ -420,12 +117,11 @@ const handleEntryChange = (row: any, changes: any) => {
         <h2>Try It Out</h2>
 
         <NuvoImporter
-          v-if="showImporter"
           license-key="kgQDXYuma9XDDjdS201W1qx8S5lweD0kDezsCqpMUnI="
-          :settings="settings"
+          :settings="SETTINGS"
           :on-results="handleResults"
           :on-cancel="handleCancel"
-          :on-entry-init="handleEntryInit"
+          :on-entry-init="rowValidation"
           :on-entry-change="handleEntryChange"
         />
       </section>
