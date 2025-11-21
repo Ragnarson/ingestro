@@ -88,6 +88,34 @@ const rowValidation = (row: any) => {
     }
   }
 
+  // --- B & E validation rule ---
+
+  // Required when ALL of these conditions are true:
+  // - NOT(C and F are filled AND H="Flight")
+  // - G is NOT "Hotel stays only"
+  // - G is NOT "Distance only"
+  const countriesRequired = !(hasIatas && isFlight) && !isHotelOnly && !isDistanceOnly
+
+  if (countriesRequired) {
+    if (!originCountry) {
+      addInfo(
+        'origin_country',
+        originCountry,
+        'Column B (origin_country) is required unless: (C and F are filled and H = "Flight") or G = "Hotel stays only" or G = "Distance only".',
+        'error',
+      )
+    }
+
+    if (!destCountry) {
+      addInfo(
+        'destination_country',
+        destCountry,
+        'Column E (destination_country) is required unless: (C and F are filled and H = "Flight") or G = "Hotel stays only" or G = "Distance only".',
+        'error',
+      )
+    }
+  }
+
   return updates
 }
 
