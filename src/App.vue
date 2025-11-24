@@ -1,6 +1,7 @@
 <script setup lang="ts">
-import { NuvoImporter } from '@getnuvo/importer-vue'
+import { NuvoImporter, type EntryChangeRow, type OnEntryChangeLogs, type EntryChangeResult } from '@getnuvo/importer-vue'
 import { SETTINGS } from '@/settings.ts'
+import type { Row } from '@getnuvo/importer-vue'
 
 function handleResults(data: any) {
   alert(`Successfully imported ${data.length} records!`)
@@ -10,7 +11,7 @@ function handleCancel() {
   // Import cancelled
 }
 
-const rowValidation = (row: any) => {
+const rowValidation = (row: Row) => {
   const updates: Record<
     string,
     {
@@ -119,15 +120,15 @@ const rowValidation = (row: any) => {
   return updates
 }
 
-const handleEntryChange = (row: any, changes: any) => {
-  // Extract the first row data from the changes array
-  const rowData = row[0]?.data
-  if (!rowData) {
-    return {}
-  }
+const handleEntryChange = (rows: EntryChangeRow[], logs: OnEntryChangeLogs): EntryChangeResult[] => {
+  return rows.map((row) => {
+    const updates = rowValidation(row.data)
 
-  const updates = rowValidation(rowData)
-  return updates
+    return {
+      rowIndex: row.rowIndex,
+      data: updates,
+    }
+  })
 }
 </script>
 
