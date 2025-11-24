@@ -39,6 +39,10 @@ export const rowValidationScope36 = (row: Row) => {
   const dataSource = (row.data_source ?? '').toString().trim() // O
   const comment = (row.comment ?? '').toString().trim() // P
 
+  // Helper variables for validation rules
+  const sameCities = originCity && destCity && originCity === destCity
+  const sameCountries = originCountry && destCountry && originCountry === destCountry
+
   // Helper to push an info message for a given column
   const addInfo = (
     columnKey: string,
@@ -117,16 +121,27 @@ export const rowValidationScope36 = (row: Row) => {
 
   // --- C & F validation rule (IATA codes) ---
 
-  // Required if: Columns A, B, D AND E are empty AND Column H says "Flight" AND Column G is "One way" OR "Round trip"
   const allCitiesAndCountriesEmpty = !originCity && !originCountry && !destCity && !destCountry
   const isOneWayOrRoundTrip = rawTripType === 'one_way' || rawTripType === 'round_trip'
-  const iataCodesRequired = allCitiesAndCountriesEmpty && isFlight && isOneWayOrRoundTrip
+
+  // Rule 1: If A, B, D, E are empty AND C & F are filled → H must be "Flight"
+  if (allCitiesAndCountriesEmpty && originIata && destIata && !isFlight) {
+    addInfo(
+      'means_of_transport',
+      transportMode,
+      'Column H (means_of_transport) must be "Flight" when columns A, B, D, E are empty and both C and F (IATA codes) are filled.',
+      'error',
+    )
+  }
+
+  // Rule 2: If A, B, D, E are empty AND H = "Flight" → Both C AND F must be filled
+  const iataCodesRequired = allCitiesAndCountriesEmpty && isFlight
   if (iataCodesRequired) {
     if (!originIata) {
       addInfo(
         'origin_iata_code',
         originIata,
-        'Column C (origin_iata_code) is required when columns A, B, D, E are empty AND H = "Flight" AND G = "One way" or "Round trip".',
+        'Column C (origin_iata_code) is required when columns A, B, D, E are empty AND H = "Flight".',
         'error',
       )
     }
@@ -134,7 +149,7 @@ export const rowValidationScope36 = (row: Row) => {
       addInfo(
         'destination_iata_code',
         destIata,
-        'Column F (destination_iata_code) is required when columns A, B, D, E are empty AND H = "Flight" AND G = "One way" or "Round trip".',
+        'Column F (destination_iata_code) is required when columns A, B, D, E are empty AND H = "Flight".',
         'error',
       )
     }
@@ -169,6 +184,31 @@ export const rowValidationScope36 = (row: Row) => {
     )
   }
 
+  // Rule: When G = "One way" OR "Round trip" → (A+B+D+E+K filled) OR (C+F+K filled)
+  if (isOneWayOrRoundTrip) {
+    const hasCityCountryData = originCity && originCountry && destCity && destCountry
+    const hasIataData = originIata && destIata
+
+    if (!hotelStays) {
+      addInfo(
+        'number_of_hotel_stays',
+        hotelStays,
+        'Column K (number_of_hotel_stays) is required when G = "One way" or "Round trip".',
+        'error',
+      )
+    }
+
+    // Check that at least one complete set is filled
+    if (!hasCityCountryData && !hasIataData) {
+      addInfo(
+        'type_of_trip',
+        rawTripType,
+        'When G = "One way" or "Round trip", either columns A+B+D+E OR C+F must be filled.',
+        'error',
+      )
+    }
+  }
+
   // --- H validation rule (Means of Transport) ---
 
   // Required if: Column G is NOT "Hotel stays only"
@@ -179,6 +219,30 @@ export const rowValidationScope36 = (row: Row) => {
       'Column H (means_of_transport) is required unless G = "Hotel stays only".',
       'error',
     )
+  }
+
+  // Rule: If G = "Hotel stays only" → H must be "#Please select"
+  if (isHotelOnly && !transportModeEmpty) {
+    addInfo(
+      'means_of_transport',
+      transportMode,
+      'Column H (means_of_transport) must be "#Please select" or empty when G = "Hotel stays only".',
+      'error',
+    )
+  }
+
+  // Rule: If A = D AND B = E → H cannot be "Flight" OR "Rail - international" OR "Sea"
+  if (sameCities && sameCountries) {
+    const transportModeLower = transportMode.toLowerCase()
+    const restrictedModes = ['flight', 'rail - international', 'sea']
+    if (restrictedModes.includes(transportModeLower)) {
+      addInfo(
+        'means_of_transport',
+        transportMode,
+        'Column H (means_of_transport) cannot be "Flight", "Rail - international", or "Sea" when origin and destination are the same (A = D and B = E).',
+        'error',
+      )
+    }
   }
 
   // --- I validation rule (Travelling Class) ---
@@ -196,8 +260,6 @@ export const rowValidationScope36 = (row: Row) => {
   // --- J validation rule (Distance) ---
 
   // Required if: G = "Distance only" OR (A = D AND B = E)
-  const sameCities = originCity && destCity && originCity === destCity
-  const sameCountries = originCountry && destCountry && originCountry === destCountry
   const distanceRequired = isDistanceOnly || (sameCities && sameCountries)
 
   if (distanceRequired && !distance) {
