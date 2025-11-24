@@ -127,7 +127,6 @@ const rowValidation = (row: Row) => {
   const allCitiesAndCountriesEmpty = !originCity && !originCountry && !destCity && !destCountry
   const isOneWayOrRoundTrip = rawTripType === 'one_way' || rawTripType === 'round_trip'
   const iataCodesRequired = allCitiesAndCountriesEmpty && isFlight && isOneWayOrRoundTrip
-
   if (iataCodesRequired) {
     if (!originIata) {
       addInfo(
@@ -137,7 +136,6 @@ const rowValidation = (row: Row) => {
         'error',
       )
     }
-
     if (!destIata) {
       addInfo(
         'destination_iata_code',
@@ -147,7 +145,6 @@ const rowValidation = (row: Row) => {
       )
     }
   }
-
   // Validate IATA codes against the valid list (if provided)
   if (originIata && !iataCodes.includes(originIata.toUpperCase())) {
     addInfo(
@@ -157,7 +154,6 @@ const rowValidation = (row: Row) => {
       'error',
     )
   }
-
   if (destIata && !iataCodes.includes(destIata.toUpperCase())) {
     addInfo(
       'destination_iata_code',
@@ -166,6 +162,31 @@ const rowValidation = (row: Row) => {
       'error',
     )
   }
+
+  // --- G validation rule (Type of Trip) ---
+
+  // Type of Trip is always required
+  if (!rawTripType) {
+    addInfo(
+      'type_of_trip',
+      rawTripType,
+      'Column G (type_of_trip) is always required.',
+      'error',
+    )
+  }
+
+  // --- H validation rule (Means of Transport) ---
+
+  // Required if: Column G is NOT "Hotel stays only"
+  if (!isHotelOnly && !transportMode) {
+    addInfo(
+      'means_of_transport',
+      transportMode,
+      'Column H (means_of_transport) is required unless G = "Hotel stays only".',
+      'error',
+    )
+  }
+
 
   return updates
 }
