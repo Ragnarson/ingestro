@@ -29,11 +29,21 @@ export const rowValidationScope3439 = (row: Row) => {
 
   // Extract and normalize all row values
   const fields = {
-    activityType: normalize(row.activity_type),
+    serviceOperator: normalize(row.service_operator),
+    serviceDescription: normalize(row.service_description),
     transportMode: normalize(row.transport_mode),
+    mass: normalize(row.mass),
+    massUnit: normalize(row.mass_unit),
     distance: normalize(row.distance),
-    weight: normalize(row.weight),
-    period: normalize(row.period),
+    originAddress: normalize(row.origin_address),
+    originCity: normalize(row.origin_city),
+    originPostalCode: normalize(row.origin_postal_code),
+    originCountry: normalize(row.origin_country),
+    destinationAddress: normalize(row.destination_address),
+    destinationCity: normalize(row.destination_city),
+    destinationPostalCode: normalize(row.destination_postal_code),
+    destinationCountry: normalize(row.destination_country),
+    euroSpend: normalize(row.euro_spend),
     dataOwner: normalize(row.data_owner),
     dataQuality: normalize(row.data_quality),
     dataSource: normalize(row.data_source),
@@ -43,22 +53,8 @@ export const rowValidationScope3439 = (row: Row) => {
   // Derived boolean flags
   const flags = {
     transportModeEmpty: isEmpty(fields.transportMode),
+    massUnitEmpty: isEmpty(fields.massUnit),
     dataQualityEmpty: isEmpty(fields.dataQuality),
-  }
-
-  // Validation: Activity Type (always required)
-  if (!fields.activityType) {
-    addValidation('activity_type', fields.activityType, 'Activity Type is required.')
-  }
-
-  // Validation: Transport Mode (always required)
-  if (flags.transportModeEmpty) {
-    addValidation('transport_mode', fields.transportMode, 'Transport Mode is required.')
-  }
-
-  // Validation: Distance (always required)
-  if (!fields.distance) {
-    addValidation('distance', fields.distance, 'Distance is required.')
   }
 
   return updates
