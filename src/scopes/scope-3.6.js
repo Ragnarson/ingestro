@@ -238,6 +238,7 @@ export const rowValidationScope36 = row => {
   // Required when ALL of these conditions are true:
   // - A, B, D, E are all empty
   // - H = "Flight"
+  // - G is NOT "Distance only"
 
   // Validation: IATA Codes (Columns C & F)
   if (allCitiesAndCountriesEmpty && hasIatas && !flags.isFlight) {
@@ -248,38 +249,29 @@ export const rowValidationScope36 = row => {
     )
   }
 
-  const iataCodesRequired = allCitiesAndCountriesEmpty && flags.isFlight
+  const iataCodesRequired = allCitiesAndCountriesEmpty && flags.isFlight && !flags.isDistanceOnly
   if (iataCodesRequired) {
     if (!flags.hasOriginIata) {
       addValidation(
         "origin_iata_code",
         fields.originIata,
-        'Column C (origin_iata_code) is required when columns A, B, D, E are empty AND H = "Flight".'
+        'Column C (origin_iata_code) is required when columns A, B, D, E are empty AND H = "Flight" AND G is NOT "Distance only".'
       )
     }
     if (!flags.hasDestIata) {
       addValidation(
         "destination_iata_code",
         fields.destIata,
-        'Column F (destination_iata_code) is required when columns A, B, D, E are empty AND H = "Flight".'
+        'Column F (destination_iata_code) is required when columns A, B, D, E are empty AND H = "Flight" AND G is NOT "Distance only".'
       )
     }
   }
 
-  // --- K validation rule (for One Way / Round Trip) ---
-  // Required when:
-  // - G = "One way" OR G = "Round trip"
-  // Additionally, either A+B+D+E OR C+F must be filled
+  // --- Validation rule for One Way / Round Trip ---
+  // When G = "One way" OR G = "Round trip", either A+B+D+E OR C+F must be filled
 
   // Validation: One Way / Round Trip requirements
   if (flags.isOneWayOrRoundTrip) {
-    if (!fields.hotelStays) {
-      addValidation(
-        "number_of_hotel_stays",
-        fields.hotelStays,
-        'Column K (number_of_hotel_stays) is required when G = "One way" or "Round trip".'
-      )
-    }
     if (!hasCityCountryData && !hasIatas) {
       addValidation(
         "type_of_trip",
