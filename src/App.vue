@@ -5,7 +5,7 @@ import {
   type OnEntryChangeLogs,
   type EntryChangeResult,
 } from '@getnuvo/importer-vue'
-import { SETTINGS } from '@/settings.ts'
+import { SCOPE_36_COLUMNS as SETTINGS } from '@/scopes/scope-3.6.columns.ts'
 import { rowValidationScope36 as rowValidation } from '@/scopes/scope-3.6.ts'
 
 function handleResults(data: any) {
@@ -35,14 +35,23 @@ const handleEntryChange = (
   <div class="container">
     <div class="hero">
       <h1>Ingestro Data Importer Demo</h1>
-      <p class="subtitle">
-        A powerful data import solution that handles spreadsheets, mapping, validation, and more
-      </p>
     </div>
 
     <div class="content">
       <section class="demo-section">
-        <h2>Try It Out</h2>
+        <h2>Scope 3.4/3.9</h2>
+
+        <NuvoImporter
+          license-key="kgQDXYuma9XDDjdS201W1qx8S5lweD0kDezsCqpMUnI="
+          :settings="SETTINGS"
+          :on-results="handleResults"
+          :on-cancel="handleCancel"
+          :on-entry-init="rowValidation"
+          :on-entry-change="handleEntryChange"
+        />
+      </section>
+      <section class="demo-section">
+        <h2>Scope 3.6</h2>
 
         <NuvoImporter
           license-key="kgQDXYuma9XDDjdS201W1qx8S5lweD0kDezsCqpMUnI="

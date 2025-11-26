@@ -34,22 +34,22 @@ export const rowValidationScope36 = (row: Row) => {
 
   // Extract and normalize all row values
   const fields = {
-    originCity: normalize(row.origin_city),
-    originCountry: normalize(row.origin_country),
-    originIata: normalize(row.origin_iata_code),
-    destCity: normalize(row.destination_city),
-    destCountry: normalize(row.destination_country),
-    destIata: normalize(row.destination_iata_code),
-    tripType: normalize(row.type_of_trip).toLowerCase(),
-    transportMode: normalize(row.means_of_transport),
-    travelClass: normalize(row.travelling_class),
-    distance: normalize(row.distance),
-    hotelStays: normalize(row.number_of_hotel_stays),
-    period: normalize(row.period),
-    dataOwner: normalize(row.data_owner),
-    dataQuality: normalize(row.data_quality),
-    dataSource: normalize(row.data_source),
-    comment: normalize(row.comment),
+    originCity: normalize(row.origin_city), // A
+    originCountry: normalize(row.origin_country), // B
+    originIata: normalize(row.origin_iata_code), // C
+    destCity: normalize(row.destination_city), // D
+    destCountry: normalize(row.destination_country), // E
+    destIata: normalize(row.destination_iata_code), // F
+    tripType: normalize(row.type_of_trip).toLowerCase(), // G
+    transportMode: normalize(row.means_of_transport), // H
+    travelClass: normalize(row.travelling_class), // I
+    distance: normalize(row.distance), // J
+    hotelStays: normalize(row.number_of_hotel_stays), // K
+    period: normalize(row.period), // L
+    dataOwner: normalize(row.data_owner), // M
+    dataQuality: normalize(row.data_quality), // N
+    dataSource: normalize(row.data_source), // O
+    comment: normalize(row.comment), // P
   }
 
   // Derived boolean flags
@@ -77,6 +77,12 @@ export const rowValidationScope36 = (row: Row) => {
   const allCitiesAndCountriesEmpty = !flags.hasOriginCity && !flags.hasOriginCountry && !flags.hasDestCity && !flags.hasDestCountry
   const sameLocation = flags.sameCities && flags.sameCountries
 
+  // --- A & D validation rule ---
+  // Required when ALL of these conditions are true:
+  // - NOT(C and F are filled AND H="Flight")
+  // - G is NOT "Hotel stays only"
+  // - G is NOT "Distance only"
+
   // Validation: Origin/Destination Cities (Columns A & D)
   const citiesRequired = !(hasIatas && flags.isFlight) && !flags.isHotelOnly && !flags.isDistanceOnly
   if (citiesRequired) {
@@ -95,6 +101,12 @@ export const rowValidationScope36 = (row: Row) => {
       )
     }
   }
+
+  // --- B & E validation rule ---
+  // Required when ALL of these conditions are true:
+  // - NOT(C and F are filled AND H="Flight")
+  // - G is NOT "Hotel stays only"
+  // - G is NOT "Distance only"
 
   // Validation: Origin/Destination Countries (Columns B & E)
   const countriesRequired = !(hasIatas && flags.isFlight) && !flags.isHotelOnly && !flags.isDistanceOnly
@@ -115,10 +127,18 @@ export const rowValidationScope36 = (row: Row) => {
     }
   }
 
+  // --- G validation rule ---
+  // Required: Always required
+
   // Validation: Type of Trip (Column G) - Always required
   if (flags.tripTypeEmpty) {
     addValidation('type_of_trip', fields.tripType, 'Column G (type_of_trip) is always required.')
   }
+
+  // --- C & F validation rule ---
+  // Required when ALL of these conditions are true:
+  // - A, B, D, E are all empty
+  // - H = "Flight"
 
   // Validation: IATA Codes (Columns C & F)
   if (allCitiesAndCountriesEmpty && hasIatas && !flags.isFlight) {
@@ -162,6 +182,11 @@ export const rowValidationScope36 = (row: Row) => {
     )
   }
 
+  // --- K validation rule (for One Way / Round Trip) ---
+  // Required when:
+  // - G = "One way" OR G = "Round trip"
+  // Additionally, either A+B+D+E OR C+F must be filled
+
   // Validation: One Way / Round Trip requirements
   if (flags.isOneWayOrRoundTrip) {
     if (!fields.hotelStays) {
@@ -179,6 +204,14 @@ export const rowValidationScope36 = (row: Row) => {
       )
     }
   }
+
+  // --- H validation rule ---
+  // Required when:
+  // - G is NOT "Hotel stays only"
+  // Must be empty or "#Please select" when:
+  // - G = "Hotel stays only"
+  // Cannot be "Flight", "Rail - international", or "Sea" when:
+  // - A = D AND B = E (same origin and destination)
 
   // Validation: Means of Transport (Column H)
   if (!flags.isHotelOnly && flags.transportModeEmpty) {
@@ -209,6 +242,10 @@ export const rowValidationScope36 = (row: Row) => {
     }
   }
 
+  // --- I validation rule ---
+  // Required when:
+  // - H = "Flight"
+
   // Validation: Travelling Class (Column I)
   if (flags.isFlight && flags.travelClassEmpty) {
     addValidation(
@@ -217,6 +254,12 @@ export const rowValidationScope36 = (row: Row) => {
       'Column I (travelling_class) is required when H = "Flight".',
     )
   }
+
+  // --- J validation rule ---
+  // Required when:
+  // - G = "Distance only"
+  // OR
+  // - A = D AND B = E (same origin and destination)
 
   // Validation: Distance (Column J)
   const distanceRequired = flags.isDistanceOnly || sameLocation
@@ -227,6 +270,10 @@ export const rowValidationScope36 = (row: Row) => {
       'Column J (distance) is required when G = "Distance only" or when A = D and B = E (same origin and destination).',
     )
   }
+
+  // --- K validation rule (for Hotel stays only) ---
+  // Required when:
+  // - G = "Hotel stays only"
 
   // Validation: Number of Hotel Stays (Column K)
   if (flags.isHotelOnly && !fields.hotelStays) {

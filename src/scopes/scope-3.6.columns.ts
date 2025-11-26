@@ -1,4 +1,4 @@
-export const SETTINGS = {
+export const SCOPE_36_COLUMNS = {
   developerMode: true,
   identifier: 'product_data',
   columns: [

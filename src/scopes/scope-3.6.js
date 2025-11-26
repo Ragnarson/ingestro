@@ -82,6 +82,12 @@
     !flags.hasDestCountry
   const sameLocation = flags.sameCities && flags.sameCountries
 
+  // --- A & D validation rule ---
+  // Required when ALL of these conditions are true:
+  // - NOT(C and F are filled AND H="Flight")
+  // - G is NOT "Hotel stays only"
+  // - G is NOT "Distance only"
+
   // Validation: Origin/Destination Cities (Columns A & D)
   const citiesRequired =
     !(hasIatas && flags.isFlight) && !flags.isHotelOnly && !flags.isDistanceOnly
@@ -101,6 +107,12 @@
       )
     }
   }
+
+  // --- B & E validation rule ---
+  // Required when ALL of these conditions are true:
+  // - NOT(C and F are filled AND H="Flight")
+  // - G is NOT "Hotel stays only"
+  // - G is NOT "Distance only"
 
   // Validation: Origin/Destination Countries (Columns B & E)
   const countriesRequired =
@@ -122,6 +134,9 @@
     }
   }
 
+  // --- G validation rule ---
+  // Required: Always required
+
   // Validation: Type of Trip (Column G) - Always required
   if (flags.tripTypeEmpty) {
     addValidation(
@@ -130,6 +145,11 @@
       "Column G (type_of_trip) is always required."
     )
   }
+
+  // --- C & F validation rule ---
+  // Required when ALL of these conditions are true:
+  // - A, B, D, E are all empty
+  // - H = "Flight"
 
   // Validation: IATA Codes (Columns C & F)
   if (allCitiesAndCountriesEmpty && hasIatas && !flags.isFlight) {
@@ -173,6 +193,11 @@
     )
   }
 
+  // --- K validation rule (for One Way / Round Trip) ---
+  // Required when:
+  // - G = "One way" OR G = "Round trip"
+  // Additionally, either A+B+D+E OR C+F must be filled
+
   // Validation: One Way / Round Trip requirements
   if (flags.isOneWayOrRoundTrip) {
     if (!fields.hotelStays) {
@@ -190,6 +215,14 @@
       )
     }
   }
+
+  // --- H validation rule ---
+  // Required when:
+  // - G is NOT "Hotel stays only"
+  // Must be empty or "#Please select" when:
+  // - G = "Hotel stays only"
+  // Cannot be "Flight", "Rail - international", or "Sea" when:
+  // - A = D AND B = E (same origin and destination)
 
   // Validation: Means of Transport (Column H)
   if (!flags.isHotelOnly && flags.transportModeEmpty) {
@@ -220,6 +253,10 @@
     }
   }
 
+  // --- I validation rule ---
+  // Required when:
+  // - H = "Flight"
+
   // Validation: Travelling Class (Column I)
   if (flags.isFlight && flags.travelClassEmpty) {
     addValidation(
@@ -228,6 +265,12 @@
       'Column I (travelling_class) is required when H = "Flight".'
     )
   }
+
+  // --- J validation rule ---
+  // Required when:
+  // - G = "Distance only"
+  // OR
+  // - A = D AND B = E (same origin and destination)
 
   // Validation: Distance (Column J)
   const distanceRequired = flags.isDistanceOnly || sameLocation
@@ -238,6 +281,10 @@
       'Column J (distance) is required when G = "Distance only" or when A = D and B = E (same origin and destination).'
     )
   }
+
+  // --- K validation rule (for Hotel stays only) ---
+  // Required when:
+  // - G = "Hotel stays only"
 
   // Validation: Number of Hotel Stays (Column K)
   if (flags.isHotelOnly && !fields.hotelStays) {
