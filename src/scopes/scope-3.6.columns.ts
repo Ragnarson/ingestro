@@ -249,10 +249,10 @@ export const SCOPE_36_COLUMNS = {
       disabled: false,
     },
     {
-      label: 'Period',
-      key: 'period',
+      label: 'EUR spent',
+      key: 'eur_spent',
       example: null,
-      columnType: 'int',
+      columnType: 'float',
       dropdownOptions: [],
       numberFormat: 'eu',
       outputFormat: null,
